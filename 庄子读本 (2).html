@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>庄子读本</title>
+<meta name="claude:search" content="A reading aid for the Zhuangzi (庄子), the Daoist classic. Browse all 33 chapters; each passage shows the classical Chinese, a bold modern Chinese rendering and an English translation. Toggle either translation on or off. Also known as Chuang Tzu reader.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#e8eeea;--card:#f6f9f7;--ink:#1c2824;--mut:#53645e;--ac:#2d5c60;--ln:#c3d0ca;--c1:#14213d;--c2:#b3261e;--c3:#17692f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14201e;--card:#1b2b28;--ink:#e3ece8;--mut:#9db1aa;--ac:#8fc4c8;--ln:#2f4540;--c1:#cfe3ff;--c2:#ffb27a;--c3:#8fe3a8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14201e;--card:#1b2b28;--ink:#e3ece8;--mut:#9db1aa;--ac:#8fc4c8;--ln:#2f4540;--c1:#cfe3ff;--c2:#ffb27a;--c3:#8fe3a8;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "Noto Serif SC","Songti SC","Source Han Serif SC",SimSun,Georgia,serif}
+main{max-width:720px;margin:0 auto;padding:20px 18px 60px}
+h1{font-size:2rem;margin:.4em 0 .1em;letter-spacing:.2em;font-weight:700}
+.sub{color:var(--mut);margin:0 0 18px;font-size:.95rem}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+select,button{font:inherit;font-size:1rem;color:var(--ink);background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:8px 12px;min-height:44px}
+select{flex:1;min-width:0}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px 0 2px;margin-bottom:14px;border-bottom:1px solid var(--ln)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.opts{display:flex;gap:22px;color:var(--ink);font-size:1rem;margin:2px 0 4px}
+.opts label{display:flex;align-items:center;gap:8px;min-height:40px}
+.opts input{width:22px;height:22px}
+.opts label{cursor:pointer}
+h2{font-size:1.5rem;margin:0 0 4px}
+.grp{color:var(--mut);font-size:.9rem;margin:0 0 20px}
+.p{background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:18px 20px;margin-bottom:18px}
+.lab{font-size:.85rem;color:var(--ac);margin:0 0 6px}
+.zh{font-size:1.2rem;margin:0 0 14px;color:var(--c1);padding-left:12px;border-left:4px solid var(--c1)}
+.mod{font-weight:700;margin:0 0 14px;padding-left:12px;border-left:4px solid var(--c2);color:var(--c2)}
+.en{font-family:Georgia,"Times New Roman",serif;font-size:1rem;line-height:1.65;color:var(--c3);padding-left:12px;border-left:4px solid var(--c3);margin:0}
+.note{color:var(--mut);padding:18px 20px;border:1px dashed var(--ln);border-radius:8px}
+.hide-mod .mod,.hide-en .en{display:none}
+@media (max-width:520px){body{font-size:16.5px}main{padding:10px 12px 48px}h1{font-size:1.6rem;margin-top:.2em}.p{padding:14px}.zh{font-size:1.15rem}.bar{gap:6px}#prev,#next{padding:8px 9px}}
+</style>
+</head>
+<body>
+<main>
+<h1>庄子读本</h1>
+<p class="sub">内篇七、外篇十五、杂篇十一,共三十三篇。每段:<span style="color:var(--c1);font-weight:700">原文</span> · <b style="color:var(--c2)">现代汉语</b> · <span style="color:var(--c3);font-weight:700">English</span></p>
+<div class="nav"><div class="bar">
+<button id="prev" aria-label="上一篇">‹ 上一篇</button>
+<select id="sel" aria-label="选择篇目"></select>
+<button id="next" aria-label="下一篇">下一篇 ›</button>
+</div>
+<div class="opts">
+<label><input type="checkbox" id="cm" checked> 现代汉语</label>
+<label><input type="checkbox" id="ce" checked> English</label>
+</div></div>
+<section id="out"></section>
+</main>
+<script>
+const G={"内篇":["逍遥游","齐物论","养生主","人间世","德充符","大宗师","应帝王"],
+"外篇":["骈拇","马蹄","胠箧","在宥","天地","天道","天运","刻意","缮性","秋水","至乐","达生","山木","田子方","知北游"],
+"杂篇":["庚桑楚","徐无鬼","则阳","外物","寓言","让王","盗跖","说剑","渔父","列御寇","天下"]};
+const EN={逍遥游:"Free and Easy Wandering",齐物论:"On the Equality of Things",养生主:"The Secret of Caring for Life",人间世:"In the World of Men",德充符:"The Sign of Virtue Complete",大宗师:"The Great and Venerable Teacher",应帝王:"Responding to Emperors and Kings",秋水:"Autumn Floods",外物:"External Things"};
+const D={
+逍遥游:[
+["鲲鹏","北冥有鱼,其名为鲲。鲲之大,不知其几千里也;化而为鸟,其名为鹏。鹏之背,不知其几千里也;怒而飞,其翼若垂天之云。是鸟也,海运则将徙于南冥。南冥者,天池也。","北海里有一条鱼,名叫鲲。鲲有多大,没人知道有几千里;它变化为鸟,名叫鹏。鹏的脊背,也不知有几千里;它奋力飞起时,翅膀就像挂在天边的云。海面翻涌之时,这只鸟便迁往南海。南海,就是那天然的大池。","In the northern darkness there is a fish named Kun. No one knows how many thousand li it measures. It changes into a bird named Peng, whose back also spans who knows how many thousand li. When it rouses itself and flies, its wings are like clouds hanging from the sky. When the sea stirs, this bird sets out for the southern darkness, the Pool of Heaven."],
+["至人无己","若夫乘天地之正,而御六气之辩,以游无穷者,彼且恶乎待哉!故曰:至人无己,神人无功,圣人无名。","如果能顺应天地的本性,驾驭阴阳风雨晦明的变化,而遨游于无穷的境界,他还要依赖什么呢?所以说:修养最高的人忘掉自我,神妙的人不求功绩,圣明的人不求名声。","One who rides the true course of heaven and earth and masters the changes of the six elements, wandering in the infinite, what would he still depend on? Hence it is said: the perfect man has no self, the spiritual man no merit, the sage no name."]],
+齐物论:[
+["庄周梦蝶","昔者庄周梦为胡蝶,栩栩然胡蝶也,自喻适志与!不知周也。俄然觉,则蘧蘧然周也。不知周之梦为胡蝶与,胡蝶之梦为周与?周与胡蝶,则必有分矣。此之谓物化。","从前庄周梦见自己变成蝴蝶,轻盈飞舞,自得其乐,竟不知道自己是庄周。忽然醒来,才惊觉自己分明是庄周。不知道是庄周梦见了蝴蝶,还是蝴蝶梦见了庄周?庄周与蝴蝶,一定是有分别的。这就叫做物的变化。","Once Zhuang Zhou dreamed he was a butterfly, fluttering about happily, quite content, and did not know he was Zhou. Suddenly he woke, and there he was, solidly Zhou. He could not tell whether Zhou had dreamed the butterfly or the butterfly was now dreaming Zhou. Yet between Zhou and the butterfly there must be some distinction. This is called the transformation of things."]],
+养生主:[
+["庖丁解牛","臣以神遇而不以目视,官知止而神欲行。依乎天理,批大郤,导大窾,因其固然。","我是用心神去接触牛,而不是用眼睛去看;感官的作用停止了,心神却照常运行。顺着牛天然的结构,劈开筋骨的大缝隙,沿着骨节间的空处下刀,依循它本来的样子。","I meet the ox with the spirit rather than look at it with the eyes. Sense perception stops and spirit moves as it wills. I follow the natural grain, strike at the great hollows, guide the blade through the openings, and go by what is already so."]],
+人间世:[
+["无用之用","人皆知有用之用,而莫知无用之用也。","人人都知道有用的用处,却没有人知道无用的用处。","Everyone knows the usefulness of the useful, but no one knows the usefulness of the useless."]],
+大宗师:[
+["相濡以沫","泉涸,鱼相与处于陆,相呴以湿,相濡以沫,不如相忘于江湖。","泉水干涸了,鱼被困在陆地上,互相吐气湿润对方,互相用唾沫沾湿对方,倒不如在江湖里彼此相忘。","When the spring dries up, the fish are stranded on land. They moisten each other with their breath and wet each other with their spittle. Better by far to forget one another in the rivers and lakes."]],
+应帝王:[
+["浑沌之死","南海之帝为倏,北海之帝为忽,中央之帝为浑沌。倏与忽时相与遇于浑沌之地,浑沌待之甚善。倏与忽谋报浑沌之德,曰:“人皆有七窍,以视听食息,此独无有,尝试凿之。”日凿一窍,七日而浑沌死。","南海的帝王叫倏,北海的帝王叫忽,中央的帝王叫浑沌。倏和忽常常在浑沌的地方相遇,浑沌待他们十分友善。倏和忽商量报答浑沌的恩德,说:“人人都有七个孔窍,用来看、听、吃、呼吸,唯独他没有,我们试着为他凿开吧。”他们每天凿一个孔窍,凿到第七天,浑沌就死了。","The Emperor of the South Sea was Shu, the Emperor of the North Sea was Hu, and the Emperor of the Center was Hundun. Shu and Hu often met in Hundun's land, and he treated them very well. They planned to repay his kindness: “Everyone has seven openings for seeing, hearing, eating and breathing. He alone has none. Let us try boring some.” They bored one opening a day, and on the seventh day Hundun died."]],
+秋水:[
+["濠梁之辩","庄子与惠子游于濠梁之上。庄子曰:“儵鱼出游从容,是鱼之乐也。”惠子曰:“子非鱼,安知鱼之乐?”庄子曰:“子非我,安知我不知鱼之乐?”惠子曰:“我非子,固不知子矣;子固非鱼也,子之不知鱼之乐,全矣!”庄子曰:“请循其本。子曰‘汝安知鱼乐’云者,既已知吾知之而问我。我知之濠上也。”","庄子和惠子在濠水的桥上游玩。庄子说:“白鱼游得从容自在,这就是鱼的快乐啊。”惠子说:“你不是鱼,怎么知道鱼的快乐?”庄子说:“你不是我,怎么知道我不知道鱼的快乐?”惠子说:“我不是你,本来就不知道你;你本来就不是鱼,你不知道鱼的快乐,也是确定无疑的了!”庄子说:“请回到最初的话题。你问‘你怎么知道鱼快乐’,其实已经知道我知道,才来问我。我是在濠水桥上知道的。”","Zhuangzi and Huizi were strolling on the bridge over the Hao. Zhuangzi said, “The minnows swim out so freely and easily. That is the joy of fish.” Huizi said, “You are not a fish. How do you know the joy of fish?” Zhuangzi said, “You are not I. How do you know I do not know it?” Huizi said, “I am not you, so I certainly do not know you. You are certainly not a fish, so it is settled that you do not know the joy of fish.” Zhuangzi said, “Let us go back to the beginning. When you asked how I knew, you already knew that I knew, and asked anyway. I know it here, above the Hao.”"]],
+外物:[
+["得意忘言","筌者所以在鱼,得鱼而忘筌;蹄者所以在兔,得兔而忘蹄;言者所以在意,得意而忘言。吾安得夫忘言之人而与之言哉!","鱼笼是用来捕鱼的,捕到鱼就可以忘掉鱼笼;兔网是用来捉兔的,捉到兔就可以忘掉兔网;言语是用来表达意思的,领会了意思就可以忘掉言语。我到哪里去找一个忘了言语的人,和他谈谈呢!","The fish trap exists for the fish; once you have the fish, you forget the trap. The snare exists for the rabbit; once you have the rabbit, you forget the snare. Words exist for meaning; once you have the meaning, you forget the words. Where can I find someone who has forgotten words, so I can have a word with him?"]]
+};
+const sel=document.getElementById("sel"),out=document.getElementById("out"),all=[];
+for(const g in G){const og=document.createElement("optgroup");og.label=g;G[g].forEach(n=>{all.push([g,n]);const o=document.createElement("option");o.value=all.length-1;o.textContent=n+(D[n]?"":"(待补)");og.appendChild(o)});sel.appendChild(og)}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function show(i){
+ i=Math.max(0,Math.min(all.length-1,i));sel.value=i;out.textContent="";
+ const [g,n]=all[i],gi=G[g].indexOf(n)+1;
+ out.append(el("h2","",n+(EN[n]?" · "+EN[n]:"")),el("p","grp",g+"第"+gi+"篇"));
+ if(!D[n]){out.append(el("p","note","本篇译文尚在整理中。可先用上方的选单阅读已收录的篇目。"));return}
+ D[n].forEach(([l,t,m,e])=>{const d=el("div","p");d.append(el("p","lab",l),el("p","zh",t),el("p","mod",m),el("p","en",e));out.append(d)});
+ window.scrollTo(0,0);
+}
+sel.onchange=()=>show(+sel.value);
+document.getElementById("prev").onclick=()=>show(+sel.value-1);
+document.getElementById("next").onclick=()=>show(+sel.value+1);
+document.getElementById("cm").onchange=e=>document.body.classList.toggle("hide-mod",!e.target.checked);
+document.getElementById("ce").onchange=e=>document.body.classList.toggle("hide-en",!e.target.checked);
+show(0);
+</script>
+</body>
+</html>
